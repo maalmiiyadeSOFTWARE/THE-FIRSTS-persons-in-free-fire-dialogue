@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شخصيات فري فاير — دليل مبسّط</title>
+<meta name="description" content="دليل شخصيات فري فاير: بحث، فلترة، شرح المهارات، وكل المعلومات الأساسية.">
+<style>
+  :root{
+    --bg:#0e1320; --card:#141a2b; --muted:#9aa4b2; --text:#eef2ff; --brand:#00e0b8; --accent:#ff3d71;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,Segoe UI,Arial; background:var(--bg); color:var(--text);
+    min-height:100vh; display:flex; gap:20px; flex-direction:column;
+  }
+  header{
+    position:sticky; top:0; z-index:10; background:linear-gradient(180deg, rgba(14,19,32,.96), rgba(14,19,32,.75));
+    backdrop-filter: blur(6px); border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .container{width:min(1100px, 96%); margin-inline:auto;}
+  .topbar{display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:14px 0;}
+  h1{margin:0; font-size:clamp(20px, 3vw, 28px);}
+  .pill{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:999px; padding:6px 12px; font-size:12px; color:var(--muted)}
+  .controls{
+    display:grid; grid-template-columns: 1fr 150px 150px 140px; gap:10px; margin:10px 0 14px;
+  }
+  input, select, button{
+    width:100%; padding:12px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.08);
+    background:var(--card); color:var(--text); outline:none;
+  }
+  input::placeholder{color:#7d8694}
+  button{cursor:pointer; transition:transform .12s ease, box-shadow .12s ease; font-weight:700}
+  .btn-brand{background:linear-gradient(90deg, var(--brand), #43ffd8); border:0; color:#062b22}
+  .btn-brand:active{transform:scale(.98)}
+  .grid{
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap:14px; padding-bottom:28px;
+  }
+  .card{
+    background:var(--card); border:1px solid rgba(255,255,255,.07); border-radius:var(--radius);
+    padding:14px; display:flex; gap:12px; transition: transform .12s ease, box-shadow .12s ease, border-color .12s;
+  }
+  .card:hover{ transform: translateY(-2px); box-shadow:0 10px 28px rgba(0,0,0,.25); border-color:rgba(255,255,255,.14)}
+  .avatar{
+    width:64px; height:64px; border-radius:14px; display:grid; place-items:center; font-weight:900;
+    background:linear-gradient(135deg, #1dd3b0, #0ea5e9); color:#001b16; flex:0 0 64px;
+    user-select:none;
+  }
+  .card h3{margin:0 0 4px; font-size:18px}
+  .meta{font-size:12px; color:var(--muted)}
+  .skill{margin-top:8px; font-size:14px; line-height:1.5}
+  .tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+  .tag{font-size:11px; padding:4px 8px; border:1px solid rgba(255,255,255,.08); border-radius:999px; color:#cfd7e6}
+  .badge-active{background:rgba(255,61,113,.12); border-color:rgba(255,61,113,.35); color:#ffd5de}
+  .badge-passive{background:rgba(0,224,184,.12); border-color:rgba(0,224,184,.35); color:#d7fff6}
+  details{margin-top:10px}
+  summary{cursor:pointer; color:#cfe8ff}
+  .empty{padding:40px; text-align:center; color:var(--muted); border:1px dashed rgba(255,255,255,.1); border-radius:16px}
+  footer{color:#9aa4b2; border-top:1px solid rgba(255,255,255,.08); padding:18px 0 40px; font-size:13px}
+  .kpis{display:flex; gap:10px; flex-wrap:wrap}
+  .kpi{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:10px 12px; font-size:12px}
+  @media (max-width:720px){
+    .controls{grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="topbar">
+      <h1>📚 دليل شخصيات فري فاير</h1>
+      <span class="pill">اصدار: شخصي — قابل للتحديث</span>
+    </div>
+
+    <div class="controls">
+      <input id="q" type="search" placeholder="🔎 ابحث باسم الشخصية أو المهارة...">
+      <select id="type">
+        <option value="">كل أنواع المهارات</option>
+        <option value="نشطة">مهارة نشطة</option>
+        <option value="سلبية">مهارة سلبية</option>
+      </select>
+      <select id="role">
+        <option value="">كل الأدوار</option>
+        <option>دعم</option>
+        <option>هجوم</option>
+        <option>استطلاع</option>
+        <option>تحمّل</option>
+        <option>سرعة</option>
+      </select>
+      <select id="sort">
+        <option value="name-asc">ترتيب: أبجدي (أ→ي)</option>
+        <option value="name-desc">ترتيب: أبجدي (ي→أ)</option>
+        <option value="type">حسب نوع المهارة</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div id="kpis" class="kpis" aria-live="polite"></div>
+  <div id="grid" class="grid" aria-live="polite"></div>
+  <div id="empty" class="empty" hidden>🤷‍♂️ ماكانش نتائج مطابقة. جرّب تغيّر البحث أو الفلاتر.</div>
+</main>
+
+<footer class="container">
+  <div>💡 تقدر تزيد شخصيات جديدة من مصفوفة <code>characters</code> في أسفل الملف — فقط اتبع نفس البنية.</div>
+  <div style="margin-top:6px">🔗 مشاركة رابط لشخصية معينة؟ افتح بطاقة الشخصية واضغط “نسخ رابط”، ينسخ لك رابط بمعرّف #ID.</div>
+</footer>
+
+<script>
+/** =========================
+ *  1) بيانات الشخصيات (مثال قابل للتوسعة)
+ *  — ملاحظات:
+ *    - هذا ملخّص تعريفي بسيط، مش شرط يكون “الويكي الكامل”.
+ *    - عدّل النصوص بحرّيتك وزيد/نقّص مثلما تحب.
+ * =========================*/
+const characters = [
+  {
+    id:"alok",
+    name:"DJ Alok",
+    aka:"آلوك",
+    role:"دعم",
+    skillType:"نشطة",
+    skillName:"Drop the Beat",
+    summary:"ينشئ هالة تعافي وزيادة سرعة الحركة لفريقك لثوانٍ معدودة — ممتاز للدفع أو الانسحاب.",
+    details:"عند التفعيل: استرجاع نقاط حياة تدريجياً وزيادة سرعة الجري ضمن نطاق معيّن. ينسجم مليح مع لاعبين الهجوم السريعين. نصيحة: فعّلها قبل الاشتباك مباشرة باش تستفيد من البوف كامل.",
+    image:"", tags:["تعافي","سرعة","فريق"]
+  },
+  {
+    id:"k",
+    name:"K (Captain Booyah)",
+    aka:"كا",
+    role:"دعم",
+    skillType:"نشطة",
+    skillName:"Master of All",
+    summary:"وضعيات للتحكم في EP: إمّا تحويل EP إلى HP بسرعة أو رفع الحدّ الأقصى للـEP واسترجاعه.",
+    details:"الوضع النفسي يسترجع EP تدريجيًا للحلفاء في النطاق، والوضع الجسدي يحوّل EP إلى HP بسرعة عند الحاجة. قوّي جداً للّعب التكتيكي الطويل.",
+    image:"", tags:["EP","تعافي","تحكّم"]
+  },
+  {
+    id:"chrono",
+    name:"Chrono",
+    aka:"كرونو",
+    role:"تحمّل",
+    skillType:"نشطة",
+    skillName:"Time Turner",
+    summary:"يخلق درع قُبّبي يوقف الطلقات لفترة قصيرة ويمنح سرعة إضافية.",
+    details:"الفقاعة تحميك من الضرر القادم من الخارج (مع قيود حسب التوازنات). استعملها لتمرير منطقة مفتوحة أو لإحياء زميل تحت النار.",
+    image:"", tags:["درع","تحرّك","إنقاذ"]
+  },
+  {
+    id:"moco",
+    name:"Moco",
+    aka:"موكو",
+    role:"استطلاع",
+    skillType:"سلبية",
+    skillName:"Hacker's Eye",
+    summary:"تعلّم الأعداء الذين تصيبهم وتكشف مواقعهم لفترة قصيرة — رؤية معلوماتية للفريق.",
+    details:"الوسم ينتقل للحلفاء، يسمح بتتبع حركة الخصم خلف الغطاء. ممتازة للتنسيق ومطاردة الهاربين.",
+    image:"", tags:["كشف","تتبع","فريق"]
+  },
+  {
+    id:"kelly",
+    name:"Kelly",
+    aka:"كيلي",
+    role:"سرعة",
+    skillType:"سلبية",
+    skillName:"Dash",
+    summary:"سرعة الركض أعلى بشكل دائم — مثالية للدوران السريع وجمع الموارد.",
+    details:"مع النسخة المطوّرة (Awakened) تقدر تمنح ضرر إضافي لأول طلقة بعد الركض القصير. استعملها للتفوّق بالتمركز.",
+    image:"", tags:["سرعة","تمركز"]
+  },
+  {
+    id:"hayato",
+    name:"Hayato",
+    aka:"هاياتو",
+    role:"هجوم",
+    skillType:"سلبية",
+    skillName:"Bushido",
+    summary:"كل ما نقصت صحتك، زاد اختراق درعك — خطر في المواجهات القريبة.",
+    details:"يضرب بقوة لما تكون HP منخفضة، لكن لا تخاطر بزاف. انسجم مع شخصيات تعافي لتوازن المخاطرة.",
+    image:"", tags:["اختراق","قتال قريب"]
+  }
+];
+
+/** =========================
+ *  2) أدوات مساعدة
+ * =========================*/
+const $ = s => document.querySelector(s);
+const grid = $('#grid'), emptyEl = $('#empty'), kpis = $('#kpis');
+const q = $('#q'), typeSel = $('#type'), roleSel = $('#role'), sortSel = $('#sort');
+
+const state = { q:'', type:'', role:'', sort:'name-asc' };
+
+function initials(name){
+  const parts = name.split(' ').filter(Boolean);
+  return (parts[0][0]||'') + (parts[1]?.[0]||'');
+}
+function copy(text){
+  navigator.clipboard?.writeText(text).then(()=>toast('تم نسخ الرابط ✅')).catch(()=>alert(text));
+}
+function toast(msg){
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style,{
+    position:'fixed', inset:'auto 12px 12px auto', background:'rgba(0,0,0,.7)',
+    color:'#fff', padding:'10px 12px', borderRadius:'10px', zIndex:9999
+  });
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),1800);
+}
+
+/** =========================
+ *  3) تصفية + ترتيب
+ * =========================*/
+function applyFilters(list){
+  let out = [...list];
+  if(state.q){
+    const s = state.q.trim().toLowerCase();
+    out = out.filter(c =>
+      c.name.toLowerCase().includes(s) ||
+      (c.aka||'').toLowerCase().includes(s) ||
+      (c.skillName||'').toLowerCase().includes(s) ||
+      (c.summary||'').toLowerCase().includes(s) ||
+      (c.role||'').toLowerCase().includes(s)
+    );
+  }
+  if(state.type) out = out.filter(c => c.skillType === state.type);
+  if(state.role) out = out.filter(c => c.role === state.role);
+
+  switch(state.sort){
+    case 'name-asc': out.sort((a,b)=>a.name.localeCompare(b.name,'ar')); break;
+    case 'name-desc': out.sort((a,b)=>b.name.localeCompare(a.name,'ar')); break;
+    case 'type': out.sort((a,b)=> String(a.skillType).localeCompare(String(b.skillType),'ar') || a.name.localeCompare(b.name,'ar')); break;
+  }
+  return out;
+}
+
+/** =========================
+ *  4) الرسم
+ * =========================*/
+function render(){
+  const data = applyFilters(characters);
+  grid.innerHTML = '';
+  if(!data.length){ emptyEl.hidden = false; } else { emptyEl.hidden = true; }
+
+  // KPIs
+  kpis.innerHTML = `
+    <div class="kpi">العدد الكلي: <b>${characters.length}</b></div>
+    <div class="kpi">المعروض الآن: <b>${data.length}</b></div>
+    <div class="kpi">نشطة: <b>${characters.filter(c=>c.skillType==='نشطة').length}</b></div>
+    <div class="kpi">سلبية: <b>${characters.filter(c=>c.skillType==='سلبية').length}</b></div>
+  `;
+
+  for(const c of data){
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.id = 'card-'+c.id;
+
+    const img = document.createElement('div');
+    img.className = 'avatar';
+    img.textContent = initials(c.name);
+
+    const body = document.createElement('div');
+    body.style.flex='1';
+
+    const h = document.createElement('h3');
+    h.textContent = c.name + (c.aka ? ` — ${c.aka}` : '');
+
+    const meta = document.createElement('div');
+    meta.className='meta';
+    meta.textContent = `${c.role} • ${c.skillType === 'نشطة' ? 'مهارة نشطة' : 'مهارة سلبية'} • ${c.skillName}`;
+
+    const skill = document.createElement('div');
+    skill.className='skill';
+    skill.textContent = c.summary;
+
+    const tags = document.createElement('div');
+    tags.className='tags';
+    const t1 = document.createElement('span');
+    t1.className = 'tag ' + (c.skillType==='نشطة'?'badge-active':'badge-passive');
+    t1.textContent = c.skillType==='نشطة'?'نشطة':'سلبية';
+    tags.appendChild(t1);
+    (c.tags||[]).forEach(t=>{
+      const el = document.createElement('span'); el.className='tag'; el.textContent=t; tags.appendChild(el);
+    });
+
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'تفاصيل المهارة';
+    const p = document.createElement('div');
+    p.style.marginTop='8px';
+    p.textContent = c.details || '—';
+    details.append(summary, p);
+
+    const actions = document.createElement('div');
+    actions.style.marginTop='10px'; actions.style.display='flex'; actions.style.gap='8px'; actions.style.flexWrap='wrap';
+
+    const btnLink = document.createElement('button');
+    btnLink.className='btn-brand';
+    btnLink.textContent='نسخ رابط';
+    btnLink.onclick = ()=>{
+      const url = new URL(location.href);
+      url.hash = c.id;
+      copy(url.toString());
+    };
+
+    const btnPrint = document.createElement('button');
+    btnPrint.textContent='طباعة بطاقة';
+    btnPrint.onclick = ()=>{
+      const win = window.open('', '_blank');
+      win.document.write(`<pre style="font-family:system-ui; white-space:pre-wrap; line-height:1.5; padding:20px">
+اسم: ${c.name}${c.aka?` — ${c.aka}`:''}
+الدور: ${c.role}
+نوع المهارة: ${c.skillType}
+اسم المهارة: ${c.skillName}
+
+الملخّص:
+${c.summary}
+
+تفاصيل إضافية:
+${c.details||'-'}
+      </pre>`);
+      win.document.close(); win.print();
+    };
+
+    actions.append(btnLink, btnPrint);
+
+    body.append(h, meta, skill, tags, details, actions);
+    card.append(img, body);
+
+    if(c.image){
+      img.style.background='none';
+      img.style.border='1px solid rgba(255,255,255,.12)';
+      img.style.padding='0';
+      img.style.overflow='hidden';
+      img.style.display='block';
+      img.style.width='72px'; img.style.height='72px'; img.style.borderRadius='16px';
+      const pic = document.createElement('img');
+      pic.src = c.image; pic.alt = c.name; pic.style.width='100%'; pic.style.height='100%'; pic.style.objectFit='cover';
+      img.textContent=''; img.appendChild(pic);
+    }
+
+    grid.appendChild(card);
+  }
+}
+
+/** =========================
+ *  5) تهيئة + روابط مباشرة
+ * =========================*/
+function init(){
+  // اربط المدخلات بالحالة
+  q.addEventListener('input', e=>{ state.q=e.target.value; render(); });
+  typeSel.addEventListener('change', e=>{ state.type=e.target.value; render(); });
+  roleSel.addEventListener('change', e=>{ state.role=e.target.value; render(); });
+  sortSel.addEventListener('change', e=>{ state.sort=e.target.value; render(); });
+
+  // لو فيه هاش #id في الرابط، نفتح البطاقة تلقائياً
+  if(location.hash){
+    const id = location.hash.replace('#','');
+    // خليه بعد الرسم
+    setTimeout(()=>{
+      const card = document.getElementById('card-'+id);
+      if(card){
+        card.scrollIntoView({behavior:'smooth', block:'center'});
+        const det = card.querySelector('details');
+        det && det.setAttribute('open','');
+        card.style.outline='2px solid var(--brand)'; setTimeout(()=>card.style.outline='none', 1600);
+      }
+    }, 80);
+  }
+
+  render();
+}
+init();
+
+/** =========================
+ *  6) ملاحظات التخصيص السريع
+ *  - لإضافة صورة رسمية: ضع رابط الصورة في الحقل image لكل شخصية.
+ *  - لإضافة شخصية جديدة: انسخ كائن JSON وبدّل القيم.
+ *  - تقدر تغيّر الأدوار / أنواع المهارة من القوائم حسب ذوقك.
+ * =========================*/
+</script>
+</body>
+</html>
